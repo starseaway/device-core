@@ -30,49 +30,49 @@ public class SettingsNavigator {
     }
 
     /**
-     * 打开系统的设置界面。
+     * 打开系统的设置界面
      */
     public static void openSystemSettings() {
         openSystemSettings(Settings.ACTION_SETTINGS);
     }
 
     /**
-     * 打开系统的 Wi-Fi 设置界面。
+     * 打开系统的 Wi-Fi 设置界面
      */
     public static void openWifiSettings() {
         openSystemSettings(Settings.ACTION_WIFI_SETTINGS);
     }
 
     /**
-     * 打开系统的网络设置界面（包括飞行模式、数据网络等）。
+     * 打开系统的网络设置界面（包括飞行模式、数据网络等）
      */
     public static void openNetworkSettings() {
         openSystemSettings(Settings.ACTION_WIRELESS_SETTINGS);
     }
 
     /**
-     * 打开位置服务（GPS）设置界面。
+     * 打开位置服务（GPS）设置界面
      */
     public static void openLocationSettings() {
         openSystemSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
     }
 
     /**
-     * 打开无线设置界面（通常包含 Wi-Fi、蓝牙、数据流量开关）。
+     * 打开无线设置界面（通常包含 Wi-Fi、蓝牙、数据流量开关）
      */
     public static void openWirelessSettings() {
         openSystemSettings(Settings.ACTION_WIRELESS_SETTINGS);
     }
 
     /**
-     * 打开当前应用的系统应用详情页，用于权限管理等操作。
+     * 打开当前应用的系统应用详情页，用于权限管理等操作
      */
     public static void openAppInfoSettings() {
         openAppInfoSettings(DeviceContext.getApplication().getPackageName());
     }
 
     /**
-     * 打开指定包名应用的系统应用详情页。
+     * 打开指定包名应用的系统应用详情页
      *
      * @param packageName  应用包名
      */

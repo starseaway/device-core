@@ -21,7 +21,7 @@ public class IntentUtil {
     private IntentUtil() { }
 
     /**
-     * 获取打开App的意图
+     * 获取打开 App 的 Intent
      *
      * @param packageName 包名
      */
@@ -30,10 +30,10 @@ public class IntentUtil {
     }
 
     /**
-     * 获取安装Ap
+     * 获取安装 App
      *
-     * @param filePath  文件路径
-     * @param authority 7.0及以上安装需要传入清单文件中的{@code <provider>}的authorities属性
+     * @param filePath 文件路径
+     * @param authority 7.0及以上安装需要传入清单文件中的 {@code <provider>} 的 authorities 属性
      *                  <br><a href="https://developer.android.com/reference/android/support/v4/content/FileProvider.html">文件提供器官方文档的</a></br>
      * @return intent
      */
@@ -44,8 +44,8 @@ public class IntentUtil {
     /**
      * 获取安装App
      *
-     * @param file      文件
-     * @param authority 7.0及以上安装需要传入清单文件中的{@code <provider>}的authorities属性
+     * @param file 文件
+     * @param authority 7.0 及以上安装需要传入清单文件中的 {@code <provider>} 的 authorities 属性
      *                  <br><a href="https://developer.android.com/reference/android/support/v4/content/FileProvider.html">文件提供器官方文档的</a></br>
      * @return intent
      */
@@ -65,7 +65,7 @@ public class IntentUtil {
     }
 
     /**
-     * 获取卸载App的意图
+     * 获取卸载 App 的 Intent
      *
      * @param packageName 包名
      * @return intent

@@ -180,7 +180,7 @@ public class AppManager {
         return false;
     }
     /**
-     * 启动应用主活动的方法。如果应用在前台则不会启动
+     * 启动应用主 Activity 的方法。如果应用在前台则不会启动
      */
     public static void launchApp() {
         // 如果应用不在前台，启动应用
@@ -188,7 +188,7 @@ public class AppManager {
     }
 
     /**
-     * 启动应用主活动的方法。如果应用在前台则不会启动
+     * 启动应用主 Activity 的方法。如果应用在前台则不会启动
      *
      * @param context 应用上下文
      */
@@ -201,7 +201,7 @@ public class AppManager {
     }
 
     /**
-     * 启动应用主活动的方法
+     * 启动应用主 Activity 的方法
      */
     public static void openApp() {
         String packageName = DeviceContext.getApplication().getPackageName();
@@ -209,7 +209,7 @@ public class AppManager {
     }
 
     /**
-     * 启动应用主活动的方法
+     * 启动应用主 Activity 的方法
      *
      * @param packageName 应用包名
      */
@@ -220,20 +220,21 @@ public class AppManager {
     }
 
     /**
-     * 启动应用主活动的方法
+     * 启动应用主 Activity 的方法
      *
-     * @param launchIntent 应用主活动的 Intent
+     * @param launchIntent 应用主 Activity 的 Intent
      */
     public static void startAppIntent(Intent launchIntent) {
         if (launchIntent != null) {
             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); // 确保新任务栈启动
-            DeviceContext.startActivity(launchIntent); // 启动主活动
+            DeviceContext.startActivity(launchIntent); // 启动主 Activity 
         }
     }
 
     /**
      * 重新启动应用
-     * <p>完全退出当前应用，并重新启动它。</p>
+     *
+     * <p> 完全退出当前应用，并重新启动它 </p>
      */
     public static void restartApp() {
         openApp();
@@ -242,7 +243,8 @@ public class AppManager {
 
     /**
      * 关闭应用
-     * <p>完全退出当前应用并结束进程。</p>
+     *
+     * <p> 完全退出当前应用并结束进程 </p>
      */
     public static void exitApp() {
         killProcess();

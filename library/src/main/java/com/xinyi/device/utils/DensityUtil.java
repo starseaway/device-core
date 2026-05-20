@@ -38,42 +38,44 @@ public class DensityUtil {
     }
 
     /**
-     * 获取屏幕的密度DPI
+     * 获取屏幕的密度 DPI
      */
     public static int getScreenDensityDpi() {
         return DeviceContext.getResources().getDisplayMetrics().densityDpi;
     }
 
     /**
-     * 将px值转换为dip或dp值，保证尺寸大小不变
+     * 将 px 值转换为 dip 或 dp 值，保证尺寸大小不变
      */
     public static int px2dip(float pxValue) {
      return (int)(pxValue / getScreenDensity() + 0.5F);
     }
 
     /**
-     * 将dip或dp值转换为px值，保证尺寸大小不变
+     * 将 dip 或 dp 值转换为 px 值，保证尺寸大小不变
      */
     public static int dip2px(float dipValue) {
         return (int) (dipValue * getScreenDensity() + 0.5f);
     }
 
     /**
-     * 将px值转换为sp值，保证文字大小不变
+     * 将 px 值转换为 sp 值，保证文字大小不变
      */
     public static int px2sp(float pxValue) {
         return (int) (pxValue / getScaledDensity() + 0.5F);
     }
 
     /**
-     * 将sp值转换为px值，保证文字大小不变
+     * 将 sp 值转换为 px 值，保证文字大小不变
      */
     public static int sp2px(float spValue) {
         return (int) (spValue * getScaledDensity() + 0.5F);
     }
 
     /**
-     * 获取设备真实屏幕高度（单位：px），包含状态栏、导航栏等系统区域
+     * 获取设备真实屏幕高度（单位：px）
+     *
+     * <p> 包含状态栏、导航栏等系统区域 </p>
      */
     public static int getRealScreenHeight() {
         WindowManager wm = DeviceContext.getWindowManager();
@@ -93,11 +95,10 @@ public class DensityUtil {
 
     /**
      * 获取设备真实屏幕宽度（单位：px）
-     * <p>
      *
-     * <br/>
-     * 对于绝大多数设备，导航栏位于屏幕底部，因此宽度通常不会受到影响；
-     * 但在极少数横屏设备上，导航栏可能位于屏幕侧边，此方法能正确获取完整宽度。
+     * <p>
+     *   对于绝大多数设备，导航栏位于屏幕底部，因此宽度通常不会受到影响；
+     *   但在极少数横屏设备上，导航栏可能位于屏幕侧边，此方法能正确获取完整宽度
      * </p>
      */
     public static int getRealScreenWidth() {
@@ -118,8 +119,8 @@ public class DensityUtil {
 
     /**
      * 获取设备宽度（px）
-     * <p>
-     * 此方法返回的是应用可用区域的高度，不包含系统占用区域
+     *
+     * <p> 此方法返回的是应用可用区域的高度，不包含系统占用区域 </p>
      */
     public static int deviceWidth() {
         return DeviceContext.getResources().getDisplayMetrics().widthPixels;
@@ -127,15 +128,15 @@ public class DensityUtil {
 
     /**
      * 获取设备高度（px）
-     * <p>
-     * 此方法返回的是应用可用区域的高度，不包含状态栏和导航栏
+     *
+     * <p> 此方法返回的是应用可用区域的高度，不包含状态栏和导航栏 </p>
      */
     public static int deviceHeight() {
         return DeviceContext.getResources().getDisplayMetrics().heightPixels;
     }
 
     /**
-     * 应用界面可见高度，可能不包含导航和状态栏，看Rom实现
+     * 应用界面可见高度，可能不包含导航和状态栏，看 Rom 实现
      */
     public static int getAppHeight() {
         WindowManager wm = DeviceContext.getWindowManager();
@@ -148,7 +149,7 @@ public class DensityUtil {
     }
 
     /**
-     * 应用界面可见宽度，可能不包含系统占用区域，看Rom实现
+     * 应用界面可见宽度，可能不包含系统占用区域，看 Rom 实现
      */
     public static int getAppWidth() {
         WindowManager wm = DeviceContext.getWindowManager();
