@@ -32,7 +32,10 @@ Device Core 是一个面向 Android 设备运行环境的能力访问库。
 
 ## 二、SDK 适用范围
 
-- Android SDK 版本：Min SDK 19（Android 4.4）及以上
+| 项目         | 要求                 |
+|------------|--------------------|
+| Min SDK    | 19（Android 4.4）及以上 |
+| JVM Target | 1.8                |
 
 ---
 
@@ -49,15 +52,11 @@ maven {
 ### 2. 添加依赖
 
 ```groovy
-dependencies {
-    implementation 'com.github.starseaway:device-core:3.0.0'
-}
+implementation 'com.github.starseaway:device-core:3.0.0'
 ```
 
 ```kotlin
-dependencies {
-    implementation("com.github.starseaway:device-core:3.0.0")
-}
+implementation("com.github.starseaway:device-core:3.0.0")
 ```
 
 ### 3. 初始化
