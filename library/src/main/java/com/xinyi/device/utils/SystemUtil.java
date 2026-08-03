@@ -72,11 +72,11 @@ public class SystemUtil {
      * 跳转到系统设置界面
      *
      * @param context 上下文
+     * @deprecated 请使用 {@link SettingsNavigator#openSystemSettings()}
      */
+    @Deprecated
     public static void openSystemSettings(Context context) {
-        Intent intent = new Intent(android.provider.Settings.ACTION_SETTINGS);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        context.startActivity(intent);
+        SettingsNavigator.openSystemSettings();
     }
 
     /**

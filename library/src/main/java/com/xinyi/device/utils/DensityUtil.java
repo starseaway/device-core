@@ -12,7 +12,7 @@ import android.view.WindowMetrics;
 import com.xinyi.device.DeviceContext;
 
 /**
- * Android屏幕尺寸获取 && 大小单位转换工具类
+ * Android 屏幕尺寸获取 && 大小单位转换工具类
  *
  * @author 新一
  * @date 2022/4/28 19:37

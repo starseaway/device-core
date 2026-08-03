@@ -14,6 +14,8 @@ import com.xinyi.device.DeviceContext;
 /**
  * 网络状态监视器
  *
+ * <p> 用于监听网络连通性变化。Android 5.0 以下请改用广播方案。 </p>
+ *
  * @author 新一
  * @date 2023/11/3 13:55
  */
@@ -21,89 +23,102 @@ import com.xinyi.device.DeviceContext;
 public class NetworkStatusMonitor {
 
     /**
-     * 静态内部类的网络回调实例
+     * 网络回调实例
      */
     private final NetworkCallbackImpl mNetworkCallback;
 
-    public NetworkStatusMonitor(@NonNull OnNetworkStatusMonitor onNetworkStatusMonitor) {
-        this.mNetworkCallback = new NetworkCallbackImpl(onNetworkStatusMonitor);
+    /**
+     * 是否已注册
+     */
+    private boolean mRegistered;
+
+    /**
+     * @param listener 网络状态回调
+     */
+    public NetworkStatusMonitor(@NonNull final NetworkStatusListener listener) {
+        this.mNetworkCallback = new NetworkCallbackImpl(listener);
     }
 
     /**
      * 注册网络回调监听器
      *
-     * <p> {@code registerNetworkCallback} 仅支持 Android 5.0 以上的版本</p>
-     *
-     * <p> 注意：5.0以下建议注册广播接收器实现，静态广播/动态广播皆可 </p>
+     * <p> 重复调用是安全的。 </p>
      */
     @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     public void register() {
-        // 创建一个 NetworkRequest.Builder 对象，并添加网络连接能力
+        if (mRegistered) {
+            return;
+        }
         NetworkRequest request = new NetworkRequest.Builder()
                 .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
                 .build();
-
-        // 注册网络回调监听器
         DeviceContext.getConnectivityManager().registerNetworkCallback(request, mNetworkCallback);
+        mRegistered = true;
     }
 
     /**
      * 取消注册网络回调监听器
+     *
+     * <p> 重复调用是安全的。 </p>
      */
     @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     public void unregister() {
-        // 取消注册网络回调监听器
+        if (!mRegistered) {
+            return;
+        }
         DeviceContext.getConnectivityManager().unregisterNetworkCallback(mNetworkCallback);
+        mRegistered = false;
     }
 
     /**
-     * 网络状态回调的静态内部类实现
-     * 避免持有外部类隐式引用，防止内存泄漏
+     * 是否已注册
+     *
+     * @return true 表示已注册
+     */
+    public boolean isRegistered() {
+        return mRegistered;
+    }
+
+    /**
+     * 网络状态回调实现类
      */
     @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     private static class NetworkCallbackImpl extends ConnectivityManager.NetworkCallback {
 
         /**
-         * 网络状态回调
+         * 网络状态回调监听器
          */
-        private final OnNetworkStatusMonitor mMonitor;
+        private final NetworkStatusListener mListener;
 
-        public NetworkCallbackImpl(@NonNull OnNetworkStatusMonitor monitor) {
-            this.mMonitor = monitor;
+        /**
+         * 构造函数
+         *
+         * @param listener 网络状态回调监听器
+         */
+        public NetworkCallbackImpl(@NonNull NetworkStatusListener listener) {
+            this.mListener = listener;
         }
 
         /**
-         * 网络连接可用时调用
+         * 网络可用回调
+         *
+         * @param network 网络
          */
         @Override
         public void onAvailable(@NonNull Network network) {
             super.onAvailable(network);
-            mMonitor.networkIsConnected(network);
+            mListener.onNetworkConnected(network);
         }
 
         /**
-         * 网络连接断开时调用
+         * 网络丢失回调
+         *
+         * @param network 网络
          */
         @Override
         public void onLost(@NonNull Network network) {
             super.onLost(network);
-            mMonitor.networkHasBeenDisconnected(network);
+            mListener.onNetworkDisconnected(network);
         }
-    }
-
-    /**
-     * 网络状态回调
-     */
-    public interface OnNetworkStatusMonitor {
-
-        /**
-         * 网络已连接
-         */
-        void networkIsConnected(@NonNull Network network);
-
-        /**
-         * 网络已断开
-         */
-        void networkHasBeenDisconnected(@NonNull Network network);
     }
 }

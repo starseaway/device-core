@@ -59,6 +59,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "device-toolkit"
+rootProject.name = "device-core"
 include ':app'
 include ':library'

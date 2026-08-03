@@ -5,7 +5,18 @@
     <!-- 访问网络状态 -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- 访问 Wi-Fi 状态（信号强度等） -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
     <!-- 访问电话状态 -->
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
         tools:ignore="ProtectedPermissions" />
+
+    <application>
+        <provider
+            android:name="com.xinyi.device.internal.DeviceContextInitProvider"
+            android:authorities="${applicationId}.xinyi.device.init"
+            android:exported="false"
+            android:initOrder="100" />
+    </application>
 </manifest>

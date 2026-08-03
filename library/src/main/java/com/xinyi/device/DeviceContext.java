@@ -6,10 +6,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.wifi.WifiManager;
 import android.os.BatteryManager;
 import android.os.Build;
+import android.os.PowerManager;
 import android.telephony.TelephonyManager;
 import android.view.WindowManager;
 
@@ -55,10 +57,21 @@ public class DeviceContext {
     /**
      * 初始化全局上下文
      *
+     * <p> 可重复调用；已初始化时不会覆盖现有 Application。库也会通过
+     * {@link com.xinyi.device.internal.DeviceContextInitProvider} 自动完成初始化。 </p>
+     *
      * @param mainContext 上下文
      */
     public static void init(Context mainContext) {
-        sApplication = (Application) mainContext.getApplicationContext();
+        if (mainContext == null || sApplication != null) {
+            return;
+        }
+        Context appContext = mainContext.getApplicationContext();
+        if (appContext instanceof Application) {
+            sApplication = (Application) appContext;
+        } else if (mainContext instanceof Application) {
+            sApplication = (Application) mainContext;
+        }
     }
 
     /**
@@ -164,5 +177,23 @@ public class DeviceContext {
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public static BatteryManager getBatteryManager() {
         return getSystemService(Context.BATTERY_SERVICE);
+    }
+
+    /**
+     * 获取电源管理器
+     *
+     * @return PowerManager 实例
+     */
+    public static PowerManager getPowerManager() {
+        return getSystemService(Context.POWER_SERVICE);
+    }
+
+    /**
+     * 获取音频管理器
+     *
+     * @return AudioManager 实例
+     */
+    public static AudioManager getAudioManager() {
+        return getSystemService(Context.AUDIO_SERVICE);
     }
 }

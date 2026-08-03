@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
 
@@ -30,8 +31,6 @@ public class AppManager {
 
     /**
      * 获取应用版本名称
-     *
-     * @return 版本名称，如 "1.0.0"
      */
     public static String getAppVersionName() {
         try {
@@ -47,23 +46,27 @@ public class AppManager {
 
     /**
      * 获取应用版本号（Version Code）
-     *
-     * @return 版本号，如 100
      */
-    public static int getAppVersionCode() {
+    @SuppressWarnings("deprecation")
+    public static long getAppVersionCode() {
         try {
             Context context = DeviceContext.getApplication();
             PackageManager pm = context.getPackageManager();
             PackageInfo packageInfo = pm.getPackageInfo(context.getPackageName(), 0);
-            return packageInfo.versionCode;
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                return packageInfo.getLongVersionCode();
+            } else {
+                return packageInfo.versionCode;
+            }
         } catch (PackageManager.NameNotFoundException exception) {
             exception.printStackTrace(System.err);
-            return -1;
+            return -1L;
         }
     }
 
     /**
-     * 判断App是否安装
+     * 判断 App 是否安装
      *
      * @param packageName 包名
      * @return {@code true}: 已安装<br>{@code false}: 未安装
@@ -73,7 +76,7 @@ public class AppManager {
     }
 
     /**
-     * 安装App
+     * 安装 App
      *
      * @param filePath  文件路径
      */
@@ -82,7 +85,7 @@ public class AppManager {
     }
 
     /**
-     * 安装App
+     * 安装 App
      *
      * @param file 文件
      */
@@ -95,8 +98,9 @@ public class AppManager {
     }
 
     /**
-     * 静默安装App
-     * <p>非root需添加权限 {@code <uses-permission android:name="android.permission.INSTALL_PACKAGES" />}</p>
+     * 静默安装 App
+     *
+     * <p> 非 root 需添加权限 {@code <uses-permission android:name="android.permission.INSTALL_PACKAGES" />} </p>
      *
      * @param filePath 文件路径
      * @return {@code true}: 安装成功<br>{@code false}: 安装失败
@@ -111,14 +115,14 @@ public class AppManager {
     }
 
     /**
-     * 卸载App
+     * 卸载 App
      */
     public static void uninstallApp() {
         uninstallApp(DeviceContext.getPackageName());
     }
 
     /**
-     * 卸载App
+     * 卸载 App
      *
      * @param packageName 包名
      */
@@ -127,7 +131,7 @@ public class AppManager {
     }
 
     /**
-     * 卸载App
+     * 卸载 App
      *
      * @param activity activity
      */
@@ -136,7 +140,7 @@ public class AppManager {
     }
 
     /**
-     * 卸载App
+     * 卸载 App
      *
      * @param activity activity
      * @param requestCode 请求值
@@ -147,8 +151,9 @@ public class AppManager {
     }
 
     /**
-     * 静默卸载App
-     * <p>非root需添加权限 {@code <uses-permission android:name="android.permission.DELETE_PACKAGES" />}</p>
+     * 静默卸载 App
+     *
+     * <p> 非 roo t需添加权限 {@code <uses-permission android:name="android.permission.DELETE_PACKAGES" />}</p>
      *
      * @param packageName 包名
      * @return {@code true}: 卸载成功<br>{@code false}: 卸载失败
@@ -179,6 +184,7 @@ public class AppManager {
         }
         return false;
     }
+
     /**
      * 启动应用主 Activity 的方法。如果应用在前台则不会启动
      */

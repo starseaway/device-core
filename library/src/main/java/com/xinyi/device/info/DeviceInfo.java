@@ -74,6 +74,15 @@ public class DeviceInfo {
     }
 
     /**
+     * 获取设备系统构建 ID（{@link Build#ID}）
+     *
+     * @return 构建 ID
+     */
+    public static String getBuildId() {
+        return Build.ID;
+    }
+
+    /**
      * 获取设备的构建版本号（Build ID）
      * <p>
      * 这是设备系统版本的标识符，通常表示ROM的内部版本号，
@@ -81,9 +90,11 @@ public class DeviceInfo {
      * </p>
      *
      * @return 设备系统构建版本号
+     * @deprecated 请使用 {@link #getBuildId()}，本方法名易与设备唯一标识混淆
      */
+    @Deprecated
     public static String getDeviceID() {
-        return Build.ID;
+        return getBuildId();
     }
 
     /**
@@ -352,9 +363,11 @@ public class DeviceInfo {
      * 获取设备的 CPU 架构
      *
      * @return CPU 架构
+     * @deprecated 请使用 {@link CpuInfo#getCpuAbi()}
      */
+    @Deprecated
     public static String getCpuArch() {
-        return Build.CPU_ABI;
+        return CpuInfo.getCpuAbi();
     }
 
 

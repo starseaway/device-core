@@ -58,4 +58,11 @@ public class BatteryLevelMonitor {
             mBatteryReceiver = null;
         }
     }
+
+    /**
+     * @return 是否已注册
+     */
+    public boolean isRegistered() {
+        return mBatteryReceiver != null;
+    }
 }
