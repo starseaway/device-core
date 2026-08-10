@@ -44,6 +44,13 @@ public class SettingsNavigator {
     }
 
     /**
+     * 打开系统的蓝牙设置界面
+     */
+    public static void openBluetoothSettings() {
+        openSystemSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
+    }
+
+    /**
      * 打开系统的网络设置界面（包括飞行模式、数据网络等）
      */
     public static void openNetworkSettings() {

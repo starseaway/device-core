@@ -8,7 +8,7 @@ A modern Android device capability library — organized by domain, powered by s
 
 </div>
 
-![Version](https://img.shields.io/badge/version-3.0.0-blue)
+![Version](https://img.shields.io/badge/version-3.1.0-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![API](https://img.shields.io/badge/API-19%2B-brightgreen)
 
@@ -24,6 +24,7 @@ Device Core 是一个面向 Android 设备运行环境的能力访问库。
 - 电池与热状态
 - 网络连接与网络详情
 - 显示与音频环境
+- 蓝牙适配器状态
 - 权限状态
 - 应用信息与进程状态
 - 系统时间变化等轻量事件监听
@@ -52,11 +53,11 @@ maven {
 ### 2. 添加依赖
 
 ```groovy
-implementation 'com.github.starseaway:device-core:3.0.0'
+implementation 'com.github.starseaway:device-core:3.1.0'
 ```
 
 ```kotlin
-implementation("com.github.starseaway:device-core:3.0.0")
+implementation("com.github.starseaway:device-core:3.1.0")
 ```
 
 ### 3. 初始化
@@ -135,14 +136,28 @@ AudioController.setMediaVolume(8, showUi = true)
 AudioController.raiseMediaVolume(showUi = false)
 ```
 
-### 6. 权限状态（只查询，不申请）
+### 6. 蓝牙
+
+```kotlin
+val bt = BluetoothInfo.getBluetoothSnapshot()
+bt.isEnabled
+bt.bondedDevices
+
+BluetoothController.enableOrOpenSettings()
+
+BluetoothStateMonitor { state -> 
+  // 蓝牙适配器开关变化
+}.also { it.register() }
+```
+
+### 7. 权限状态（只查询，不申请）
 
 ```kotlin
 val cameraOk = PermissionInfo.isGranted(Manifest.permission.CAMERA)
 val notifyOk = PermissionInfo.areNotificationsEnabled()
 ```
 
-### 7. 电池监听 / 分钟跳动
+### 8. 电池监听 / 分钟跳动
 
 ```kotlin
 BatteryLevelMonitor { level, scale, isCharging -> }.also {
@@ -154,7 +169,7 @@ TimeTickMonitor {
 }.also { it.register() }
 ```
 
-### 8. 屏幕适配 / Shell
+### 9. 屏幕适配 / Shell
 
 ```kotlin
 val px = DensityUtil.dip2px(16f)

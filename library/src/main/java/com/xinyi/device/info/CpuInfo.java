@@ -34,11 +34,7 @@ public final class CpuInfo {
      */
     private static volatile long sLastTotal = -1L;
 
-    /**
-     * 工具类，禁止实例化
-     */
-    private CpuInfo() {
-    }
+    private CpuInfo() { }
 
     /**
      * 获取 CPU 使用率（0~100）

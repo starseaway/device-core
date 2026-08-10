@@ -2,6 +2,8 @@ package com.xinyi.device;
 
 import android.app.ActivityManager;
 import android.app.Application;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -15,6 +17,7 @@ import android.os.PowerManager;
 import android.telephony.TelephonyManager;
 import android.view.WindowManager;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 /**
@@ -195,5 +198,22 @@ public class DeviceContext {
      */
     public static AudioManager getAudioManager() {
         return getSystemService(Context.AUDIO_SERVICE);
+    }
+
+    /**
+     * 获取蓝牙适配器
+     *
+     * @return 默认蓝牙适配器；设备不支持时返回 null
+     */
+    @Nullable
+    @SuppressWarnings("deprecation")
+    public static BluetoothAdapter getBluetoothAdapter() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            BluetoothManager bluetoothManager = getSystemService(Context.BLUETOOTH_SERVICE);
+            if (bluetoothManager != null) {
+                return bluetoothManager.getAdapter();
+            }
+        }
+        return BluetoothAdapter.getDefaultAdapter();
     }
 }

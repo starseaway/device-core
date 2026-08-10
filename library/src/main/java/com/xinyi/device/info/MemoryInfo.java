@@ -18,8 +18,7 @@ import com.xinyi.device.DeviceContext;
  */
 public final class MemoryInfo {
 
-    private MemoryInfo() {
-    }
+    private MemoryInfo() { }
 
     /**
      * 读取当前内存快照

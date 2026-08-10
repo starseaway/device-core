@@ -22,11 +22,7 @@ import com.xinyi.device.DeviceContext;
  */
 public final class DisplayInfo {
 
-    /**
-     * 工具类，禁止实例化
-     */
-    private DisplayInfo() {
-    }
+    private DisplayInfo() { }
 
     /**
      * 读取当前显示快照

@@ -28,9 +28,6 @@ import java.util.Locale;
  */
 public final class AppMetaInfo {
 
-    /**
-     * 工具类，禁止实例化
-     */
     private AppMetaInfo() { }
 
     /**
