@@ -8,7 +8,7 @@ A modern Android device capability library — organized by domain, powered by s
 
 </div>
 
-![Version](https://img.shields.io/badge/version-3.1.0-blue)
+![Version](https://img.shields.io/badge/version-3.2.0-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![API](https://img.shields.io/badge/API-19%2B-brightgreen)
 
@@ -53,11 +53,11 @@ maven {
 ### 2. 添加依赖
 
 ```groovy
-implementation 'com.github.starseaway:device-core:3.1.0'
+implementation 'com.github.starseaway:device-core:3.2.0'
 ```
 
 ```kotlin
-implementation("com.github.starseaway:device-core:3.1.0")
+implementation("com.github.starseaway:device-core:3.2.0")
 ```
 
 ### 3. 初始化
@@ -139,14 +139,25 @@ AudioController.raiseMediaVolume(showUi = false)
 ### 6. 蓝牙
 
 ```kotlin
+// 轻量查询
+BluetoothInfo.isEnabled()
+BluetoothInfo.isConnected()
+
+// 连接 / 配对设备
+val connected = BluetoothInfo.getConnectedDevices()
+val bonded = BluetoothInfo.getBondedDevices()
+
+// 需要完整信息时再取快照
 val bt = BluetoothInfo.getBluetoothSnapshot()
-bt.isEnabled
-bt.bondedDevices
 
 BluetoothController.enableOrOpenSettings()
 
-BluetoothStateMonitor { state -> 
-  // 蓝牙适配器开关变化
+BluetoothStateMonitor { state ->
+    // 蓝牙适配器开关变化
+}.also { it.register() }
+
+BluetoothConnectionMonitor { connected, devices ->
+    // 连接集合变化
 }.also { it.register() }
 ```
 

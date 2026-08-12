@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.xinyi.device.DeviceContext;
 
@@ -53,7 +54,12 @@ public final class TimeTickMonitor {
             }
         };
         IntentFilter filter = new IntentFilter(Intent.ACTION_TIME_TICK);
-        DeviceContext.getApplication().registerReceiver(mReceiver, filter);
+        ContextCompat.registerReceiver(
+            DeviceContext.getApplication(),
+            mReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        );
     }
 
     /**

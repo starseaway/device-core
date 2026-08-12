@@ -3,6 +3,9 @@ package com.xinyi.device.bluetooth;
 import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothProfile;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
@@ -14,18 +17,36 @@ import com.xinyi.device.permission.PermissionInfo;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 蓝牙信息查询
- *
- * <p> 提供适配器状态与已配对设备的一次性读取 </p>
- *
+ * 
  * @author 新一
  * @date 2026/8/10 11:00
  */
 public final class BluetoothInfo {
+
+    /**
+     * 读取连接设备时等待 Profile Proxy 的超时时间
+     */
+    private static final long PROFILE_PROXY_TIMEOUT_MS = 250L;
+
+    /**
+     * 用于判断 “是否已连接” 的常见 Profile（同步、无 Proxy）
+     */
+    private static final int[] CONNECTION_STATE_PROFILES = buildConnectionStateProfiles();
+
+    /**
+     * 用于枚举已连接设备的 Profile（短生命周期 Proxy）
+     */
+    private static final int[] CONNECTED_DEVICE_PROFILES = buildConnectedDeviceProfiles();
 
     private BluetoothInfo() { }
 
@@ -40,48 +61,118 @@ public final class BluetoothInfo {
 
         BluetoothAdapter adapter = DeviceContext.getBluetoothAdapter();
         if (!supported || adapter == null) {
-            return new BluetoothSnapshot(
-                    false,
-                    bleSupported,
-                    false,
-                    BluetoothAdapterState.UNKNOWN,
-                    "",
-                    connectGranted,
-                    Collections.<BluetoothDeviceSnapshot>emptyList()
-            );
+            return emptySnapshot(bleSupported, connectGranted);
         }
 
         BluetoothAdapterState state = readState(adapter);
         boolean enabled = state == BluetoothAdapterState.ON;
-        String name = readName(adapter, connectGranted);
+        if (!enabled) {
+            return new BluetoothSnapshot(
+                    true,
+                    bleSupported,
+                    false,
+                    false,
+                    state,
+                    readName(adapter, connectGranted),
+                    connectGranted,
+                    Collections.<BluetoothDeviceSnapshot>emptyList(),
+                    Collections.<BluetoothDeviceSnapshot>emptyList()
+            );
+        }
+
         List<BluetoothDeviceSnapshot> bonded = readBondedDevices(adapter, connectGranted);
+        List<BluetoothDeviceSnapshot> connectedDevices = readConnectedDevices(adapter, connectGranted);
+        boolean connected = !connectedDevices.isEmpty() || hasConnectedProfile(adapter);
 
         return new BluetoothSnapshot(
                 true,
                 bleSupported,
-                enabled,
+                true,
+                connected,
                 state,
-                name,
+                readName(adapter, connectGranted),
                 connectGranted,
-                bonded
+                bonded,
+                connectedDevices
         );
     }
 
     /**
-     * 设备是否支持经典蓝牙
+     * 蓝牙是否已开启
+     */
+    public static boolean isEnabled() {
+        BluetoothAdapter adapter = DeviceContext.getBluetoothAdapter();
+        if (adapter == null) {
+            return false;
+        }
+        try {
+            return adapter.isEnabled();
+        } catch (SecurityException ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * 是否存在已连接的蓝牙设备
      *
-     * @return true 表示支持
+     * <p> 基于常见 Profile 连接态判断，不枚举设备、不拉起 Proxy </p>
+     */
+    public static boolean isConnected() {
+        if (!isEnabled() || !hasConnectPermission()) {
+            return false;
+        }
+        BluetoothAdapter adapter = DeviceContext.getBluetoothAdapter();
+        if (adapter == null) {
+            return false;
+        }
+        if (hasConnectedProfile(adapter)) {
+            return true;
+        }
+        return !readGattConnectedDevices().isEmpty();
+    }
+
+    /**
+     * 当前已连接设备列表
+     *
+     * <p> 短生命周期绑定 A2DP/Headset 等 Profile，读取后立即关闭，避免长期占资源。 </p>
+     */
+    @NonNull
+    public static List<BluetoothDeviceSnapshot> getConnectedDevices() {
+        if (!isEnabled() || !hasConnectPermission()) {
+            return Collections.emptyList();
+        }
+        BluetoothAdapter adapter = DeviceContext.getBluetoothAdapter();
+        if (adapter == null) {
+            return Collections.emptyList();
+        }
+        return readConnectedDevices(adapter, true);
+    }
+
+    /**
+     * 已配对设备列表
+     */
+    @NonNull
+    public static List<BluetoothDeviceSnapshot> getBondedDevices() {
+        if (!hasConnectPermission()) {
+            return Collections.emptyList();
+        }
+        BluetoothAdapter adapter = DeviceContext.getBluetoothAdapter();
+        if (adapter == null) {
+            return Collections.emptyList();
+        }
+        return readBondedDevices(adapter, true);
+    }
+
+    /**
+     * 设备是否支持经典蓝牙
      */
     public static boolean isBluetoothSupported() {
-        return DeviceContext.getPackageManager()
-                .hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
+        return DeviceContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
                 && DeviceContext.getBluetoothAdapter() != null;
     }
 
     /**
      * 设备是否支持 BLE
-     *
-     * @return true 表示支持
      */
     public static boolean isBleSupported() {
         return DeviceContext.getPackageManager()
@@ -89,30 +180,21 @@ public final class BluetoothInfo {
     }
 
     /**
-     * 蓝牙适配器是否已开启
-     *
-     * @return true 表示已开启；不支持或无权限时返回 false
-     */
-    public static boolean isEnabled() {
-        return getBluetoothSnapshot().isEnabled();
-    }
-
-    /**
-     * 当前适配器开关状态
-     *
-     * @return 开关状态
+     * 当前适配器开关状态（轻量）
      */
     @NonNull
     public static BluetoothAdapterState getAdapterState() {
-        return getBluetoothSnapshot().getState();
+        BluetoothAdapter adapter = DeviceContext.getBluetoothAdapter();
+        if (adapter == null) {
+            return BluetoothAdapterState.UNKNOWN;
+        }
+        return readState(adapter);
     }
 
     /**
      * 是否具备蓝牙连接权限
      *
-     * <p> API 31 以下视为已具备（由 Manifest 声明的旧权限覆盖）。 </p>
-     *
-     * @return true 表示可调用需要连接权限的接口
+     * <p> API 31 以下视为已具备。 </p>
      */
     public static boolean hasConnectPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -125,8 +207,6 @@ public final class BluetoothInfo {
      * 是否具备蓝牙扫描权限
      *
      * <p> API 31 以下视为已具备。 </p>
-     *
-     * @return true 表示可调用需要扫描权限的接口
      */
     public static boolean hasScanPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -135,14 +215,23 @@ public final class BluetoothInfo {
         return PermissionInfo.isGranted(Manifest.permission.BLUETOOTH_SCAN);
     }
 
-    /**
-     * 读取适配器状态
-     *
-     * @param adapter 适配器
-     * @return 开关状态
-     */
     @NonNull
-    public static BluetoothAdapterState readState(@NonNull BluetoothAdapter adapter) {
+    private static BluetoothSnapshot emptySnapshot(boolean bleSupported, boolean connectGranted) {
+        return new BluetoothSnapshot(
+                false,
+                bleSupported,
+                false,
+                false,
+                BluetoothAdapterState.UNKNOWN,
+                "",
+                connectGranted,
+                Collections.<BluetoothDeviceSnapshot>emptyList(),
+                Collections.<BluetoothDeviceSnapshot>emptyList()
+        );
+    }
+
+    @NonNull
+    private static BluetoothAdapterState readState(@NonNull BluetoothAdapter adapter) {
         try {
             return BluetoothAdapterState.fromAdapter(adapter.getState());
         } catch (SecurityException ignored) {
@@ -150,15 +239,8 @@ public final class BluetoothInfo {
         }
     }
 
-    /**
-     * 读取本机蓝牙名称
-     *
-     * @param adapter 适配器
-     * @param connectGranted 是否具备连接权限
-     * @return 名称；不可用时为空字符串
-     */
     @NonNull
-    public static String readName(@NonNull BluetoothAdapter adapter, boolean connectGranted) {
+    private static String readName(@NonNull BluetoothAdapter adapter, boolean connectGranted) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !connectGranted) {
             return "";
         }
@@ -170,15 +252,11 @@ public final class BluetoothInfo {
         }
     }
 
-    /**
-     * 读取已配对设备列表
-     *
-     * @param adapter 适配器
-     * @param connectGranted 是否具备连接权限
-     * @return 已配对设备；无权限时返回空列表
-     */
     @NonNull
-    public static List<BluetoothDeviceSnapshot> readBondedDevices(@NonNull BluetoothAdapter adapter, boolean connectGranted) {
+    private static List<BluetoothDeviceSnapshot> readBondedDevices(
+            @NonNull BluetoothAdapter adapter,
+            boolean connectGranted
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !connectGranted) {
             return Collections.emptyList();
         }
@@ -198,12 +276,158 @@ public final class BluetoothInfo {
     }
 
     /**
-     * 将系统设备对象转换为快照
-     *
-     * @param device 系统蓝牙设备
+     * 常见的蓝牙协议配置 Profile 是否处于已连接
+     * 
+     * @param adapter 蓝牙适配器
+     */
+    private static boolean hasConnectedProfile(@NonNull BluetoothAdapter adapter) {
+        try {
+            for (int profile : CONNECTION_STATE_PROFILES) {
+                if (adapter.getProfileConnectionState(profile) == BluetoothAdapter.STATE_CONNECTED) {
+                    return true;
+                }
+            }
+        } catch (SecurityException ignored) {
+            return false;
+        }
+        return false;
+    }
+
+    /**
+     * 读取已连接设备列表
+     * 
+     * @param adapter 蓝牙适配器
+     * @param connectGranted 是否具备连接权限
      */
     @NonNull
-    public static BluetoothDeviceSnapshot toDeviceSnapshot(@Nullable BluetoothDevice device) {
+    private static List<BluetoothDeviceSnapshot> readConnectedDevices(@NonNull BluetoothAdapter adapter, boolean connectGranted) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !connectGranted) {
+            return Collections.emptyList();
+        }
+
+        Map<String, BluetoothDeviceSnapshot> merged = new LinkedHashMap<>();
+        for (BluetoothDevice device : readGattConnectedDevices()) {
+            putDevice(merged, device);
+        }
+        for (int profile : CONNECTED_DEVICE_PROFILES) {
+            for (BluetoothDevice device : readConnectedDevicesForProfile(adapter, profile)) {
+                putDevice(merged, device);
+            }
+        }
+        if (merged.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return new ArrayList<>(merged.values());
+    }
+
+    /**
+     * 读取 GATT 已连接设备列表
+     */
+    @NonNull
+    private static List<BluetoothDevice> readGattConnectedDevices() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            return Collections.emptyList();
+        }
+        try {
+            BluetoothManager manager = DeviceContext.getSystemService(Context.BLUETOOTH_SERVICE);
+            if (manager == null) {
+                return Collections.emptyList();
+            }
+            List<BluetoothDevice> devices = manager.getConnectedDevices(BluetoothProfile.GATT);
+            return devices != null ? devices : Collections.<BluetoothDevice>emptyList();
+        } catch (SecurityException ignored) {
+            return Collections.emptyList();
+        }
+    }
+
+    /**
+     * 短生命周期绑定 Profile，读取已连接设备后立即关闭
+     * 
+     * @param adapter 蓝牙适配器
+     * @param profile 蓝牙协议配置 Profile
+     */
+    @NonNull
+    private static List<BluetoothDevice> readConnectedDevicesForProfile(@NonNull final BluetoothAdapter adapter, final int profile) {
+        final CountDownLatch latch = new CountDownLatch(1);
+        final AtomicReference<BluetoothProfile> proxyRef = new AtomicReference<>();
+        final AtomicReference<List<BluetoothDevice>> devicesRef =
+                new AtomicReference<>(Collections.<BluetoothDevice>emptyList());
+
+        BluetoothProfile.ServiceListener listener = new BluetoothProfile.ServiceListener() {
+            @Override
+            public void onServiceConnected(int connectedProfile, BluetoothProfile proxy) {
+                proxyRef.set(proxy);
+                try {
+                    List<BluetoothDevice> devices = proxy.getConnectedDevices();
+                    if (devices != null) {
+                        devicesRef.set(devices);
+                    }
+                } catch (SecurityException ignored) {
+                    // ignore
+                } finally {
+                    latch.countDown();
+                }
+            }
+
+            @Override
+            public void onServiceDisconnected(int disconnectedProfile) {
+                latch.countDown();
+            }
+        };
+
+        boolean accepted;
+        try {
+            accepted = adapter.getProfileProxy(DeviceContext.getApplication(), listener, profile);
+        } catch (SecurityException ignored) {
+            return Collections.emptyList();
+        }
+        if (!accepted) {
+            return Collections.emptyList();
+        }
+
+        try {
+            latch.await(PROFILE_PROXY_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } finally {
+            BluetoothProfile proxy = proxyRef.get();
+            if (proxy != null) {
+                try {
+                    adapter.closeProfileProxy(profile, proxy);
+                } catch (Exception ignored) {
+                    // ignore
+                }
+            }
+        }
+        return devicesRef.get();
+    }
+
+    /**
+     * 将设备添加到目标映射中
+     * 
+     * @param target 目标映射
+     * @param device 设备
+     */
+    private static void putDevice(@NonNull Map<String, BluetoothDeviceSnapshot> target, @Nullable BluetoothDevice device) {
+        if (device == null) {
+            return;
+        }
+        BluetoothDeviceSnapshot snapshot = toDeviceSnapshot(device);
+        String key = snapshot.getAddress();
+        if (key.isEmpty()) {
+            key = snapshot.getName() + "@" + System.identityHashCode(device);
+        }
+        target.put(key, snapshot);
+    }
+
+    /**
+     * 将蓝牙设备转换为设备快照
+     * 
+     * @param device 蓝牙设备
+     * @return 设备快照
+     */
+    @NonNull
+    private static BluetoothDeviceSnapshot toDeviceSnapshot(@Nullable BluetoothDevice device) {
         if (device == null) {
             return new BluetoothDeviceSnapshot("", "", BluetoothDevice.BOND_NONE, -1);
         }
@@ -240,5 +464,29 @@ public final class BluetoothInfo {
             }
         }
         return new BluetoothDeviceSnapshot(name, address, bondState, deviceType);
+    }
+
+    /**
+     * 构建常见的蓝牙协议配置 Profile
+     */
+    private static int[] buildConnectionStateProfiles() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return new int[]{
+                    BluetoothProfile.A2DP,
+                    BluetoothProfile.HEADSET,
+                    BluetoothProfile.HID_DEVICE
+            };
+        }
+        return new int[]{
+                BluetoothProfile.A2DP,
+                BluetoothProfile.HEADSET
+        };
+    }
+
+    /**
+     * 构建用于枚举已连接设备的蓝牙协议配置 Profile
+     */
+    private static int[] buildConnectedDeviceProfiles() {
+        return buildConnectionStateProfiles();
     }
 }

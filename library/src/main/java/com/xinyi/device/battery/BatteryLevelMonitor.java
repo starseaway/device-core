@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
 
+import androidx.core.content.ContextCompat;
+
 import com.xinyi.device.DeviceContext;
 
 /**
@@ -46,7 +48,12 @@ public class BatteryLevelMonitor {
         }
         mBatteryReceiver = new BatteryReceiver(mListener);
         IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-        DeviceContext.getApplication().registerReceiver(mBatteryReceiver, filter);
+        ContextCompat.registerReceiver(
+            DeviceContext.getApplication(),
+            mBatteryReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        );
     }
 
     /**

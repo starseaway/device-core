@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.xinyi.device.DeviceContext;
 
@@ -55,7 +56,12 @@ public final class BluetoothStateMonitor {
             }
         };
         IntentFilter filter = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
-        DeviceContext.getApplication().registerReceiver(mReceiver, filter);
+        ContextCompat.registerReceiver(
+            DeviceContext.getApplication(),
+            mReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        );
     }
 
     /**

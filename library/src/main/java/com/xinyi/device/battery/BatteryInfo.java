@@ -6,6 +6,7 @@ import android.os.BatteryManager;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.xinyi.device.DeviceContext;
 
@@ -23,7 +24,12 @@ public final class BatteryInfo {
     @NonNull
     public static BatterySnapshot getBatterySnapshot() {
         IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-        Intent batteryStatus = DeviceContext.getApplication().registerReceiver(null, filter);
+        Intent batteryStatus = ContextCompat.registerReceiver(
+            DeviceContext.getApplication(),
+            null,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        );
 
         int level = readCapacityPercent();
         BatteryHealth health = BatteryHealth.UNKNOWN;
