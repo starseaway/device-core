@@ -138,6 +138,15 @@ AudioController.raiseMediaVolume(showUi = false)
 
 ### 6. 蓝牙
 
+需要查询 SPP 等经典蓝牙链路时，在建立连接前主动开启追踪；可在应用启动或蓝牙功能启用时调用。
+功能结束时停止追踪，注销广播并清除记录。连接查询会合并追踪记录与系统 Profile 状态。
+
+```kotlin
+BluetoothInfo.startTracking()
+// 使用蓝牙功能
+BluetoothInfo.stopTracking()
+```
+
 ```kotlin
 // 轻量查询
 BluetoothInfo.isEnabled()

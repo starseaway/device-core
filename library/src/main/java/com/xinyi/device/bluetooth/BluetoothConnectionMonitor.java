@@ -70,8 +70,11 @@ public final class BluetoothConnectionMonitor {
                 if (!isConnectionAction(intent.getAction())) {
                     return;
                 }
+                // 先更新本次链路事件，避免 Profile 枚举覆盖 SPP 的连接结果。
+                BluetoothLinks.update(intent);
                 List<BluetoothDeviceSnapshot> devices = BluetoothInfo.getConnectedDevices();
-                mListener.onBluetoothConnectionChanged(!devices.isEmpty(), devices);
+                boolean connected = !devices.isEmpty() || BluetoothInfo.isConnected();
+                mListener.onBluetoothConnectionChanged(connected, devices);
             }
         };
         ContextCompat.registerReceiver(

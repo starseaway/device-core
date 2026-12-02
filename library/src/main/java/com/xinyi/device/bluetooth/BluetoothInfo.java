@@ -51,6 +51,24 @@ public final class BluetoothInfo {
     private BluetoothInfo() { }
 
     /**
+     * 开启蓝牙链路追踪
+     *
+     * <p> 在建立连接前调用，记录 SPP 等经典蓝牙链路；重复开启只注册一次广播。</p>
+     */
+    public static void startTracking() {
+        BluetoothLinks.init(DeviceContext.getApplication());
+    }
+
+    /**
+     * 停止蓝牙链路追踪
+     *
+     * <p> 注销追踪广播并清除已记录的链路；可重复调用，之后允许重新开启。</p>
+     */
+    public static void stopTracking() {
+        BluetoothLinks.stop(DeviceContext.getApplication());
+    }
+
+    /**
      * 读取当前蓝牙快照
      */
     @NonNull
@@ -115,7 +133,7 @@ public final class BluetoothInfo {
     /**
      * 是否存在已连接的蓝牙设备
      *
-     * <p> 基于常见 Profile 连接态判断，不枚举设备、不拉起 Proxy </p>
+     * <p> 合并应用运行期间的 ACL 链路与常见 Profile 连接状态。</p>
      */
     public static boolean isConnected() {
         if (!isEnabled() || !hasConnectPermission()) {
@@ -125,7 +143,7 @@ public final class BluetoothInfo {
         if (adapter == null) {
             return false;
         }
-        if (hasConnectedProfile(adapter)) {
+        if (BluetoothLinks.isConnected() || hasConnectedProfile(adapter)) {
             return true;
         }
         return !readGattConnectedDevices().isEmpty();
@@ -134,7 +152,8 @@ public final class BluetoothInfo {
     /**
      * 当前已连接设备列表
      *
-     * <p> 短生命周期绑定 A2DP/Headset 等 Profile，读取后立即关闭，避免长期占资源。 </p>
+     * <p> 合并 ACL 链路记录与 Profile 设备，按设备地址去重。
+     * A2DP/Headset 等 Profile 按需绑定，读取后立即关闭。 </p>
      */
     @NonNull
     public static List<BluetoothDeviceSnapshot> getConnectedDevices() {
@@ -306,6 +325,9 @@ public final class BluetoothInfo {
         }
 
         Map<String, BluetoothDeviceSnapshot> merged = new LinkedHashMap<>();
+        for (BluetoothDevice device : BluetoothLinks.devices()) {
+            putDevice(merged, device);
+        }
         for (BluetoothDevice device : readGattConnectedDevices()) {
             putDevice(merged, device);
         }
