@@ -195,10 +195,3 @@ TimeTickMonitor {
 val px = DensityUtil.dip2px(16f)
 val result = ShellUtil.execCommand(listOf("ls"), ShellUtil.isCheckRoot())
 ```
-
-## 五、版本记录
-
-### 3.3.0（待发布）
-
-- 补齐 SPP 等经典蓝牙设备的连接状态查询与回调。
-- 新增蓝牙链路追踪的显式启停接口，支持按需注册和释放监听。
