@@ -8,7 +8,7 @@ A modern Android device capability library — organized by domain, powered by s
 
 </div>
 
-![Version](https://img.shields.io/badge/version-3.2.0-blue)
+![Version](https://img.shields.io/badge/version-3.3.0-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![API](https://img.shields.io/badge/API-19%2B-brightgreen)
 
@@ -53,11 +53,11 @@ maven {
 ### 2. 添加依赖
 
 ```groovy
-implementation 'com.github.starseaway:device-core:3.2.0'
+implementation 'com.github.starseaway:device-core:3.3.0'
 ```
 
 ```kotlin
-implementation("com.github.starseaway:device-core:3.2.0")
+implementation("com.github.starseaway:device-core:3.3.0")
 ```
 
 ### 3. 初始化
@@ -195,3 +195,10 @@ TimeTickMonitor {
 val px = DensityUtil.dip2px(16f)
 val result = ShellUtil.execCommand(listOf("ls"), ShellUtil.isCheckRoot())
 ```
+
+## 五、版本记录
+
+### 3.3.0（待发布）
+
+- 补齐 SPP 等经典蓝牙设备的连接状态查询与回调。
+- 新增蓝牙链路追踪的显式启停接口，支持按需注册和释放监听。
